@@ -1,6 +1,9 @@
-pandas
-numpy
-scikit-learn
-joblib
-streamlit
-PyYAML
+pandas==2.3.3
+numpy==2.2.5
+scikit-learn==1.7.1
+joblib==1.5.3
+streamlit==1.61.1
+PyYAML==6.0.3
+scipy==1.15.3
+python-box==7.4.1
+ensure==1.0.4

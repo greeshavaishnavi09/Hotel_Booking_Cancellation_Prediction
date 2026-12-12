@@ -1,0 +1,46 @@
+# Git files
+.git/
+.gitignore
+
+# Python cache files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter notebooks
+research/
+**/*.ipynb
+**/.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Logs
+logs/
+**/*.log
+
+# Environment variables and credentials
+.env
+.env.*
+**/kaggle.json
+
+# Training artifacts
+artifacts/data_ingestion/
+artifacts/data_validation/
+artifacts/model_evaluation/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Transformed training and testing datasets
+artifacts/data_transformation/train.csv
+artifacts/data_transformation/test.csv
+artifacts/data_transformation/train_unscaled.csv
+artifacts/data_transformation/test_unscaled.csv
