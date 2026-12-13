@@ -1,4 +1,4 @@
-# components
+# Import libraries
 
 import pandas as pd
 import joblib
@@ -9,6 +9,12 @@ class PredictionPipeline:
     def __init__(self, config):
 
         self.config = config
+
+        # Load model and preprocessor only once
+
+        self.model = self.load_model()
+
+        self.preprocessor = self.load_preprocessor()
 
     # LOAD MODEL
 
@@ -32,38 +38,30 @@ class PredictionPipeline:
 
     def predict(self, input_data):
 
-        # Load trained model
-
-        model = self.load_model()
-
-        # Load saved preprocessor
-
-        preprocessor = self.load_preprocessor()
-
         # Convert user input into DataFrame
 
         input_df = pd.DataFrame([input_data])
 
-        # Apply the SAME preprocessing used during model training i.e., unscaled data
+        # Apply the SAME preprocessing used during
+        # model training i.e., unscaled data
 
         transformed_input = (
-            preprocessor.transform(
+            self.preprocessor.transform(
                 input_df
             )
         )
 
         # Make prediction
 
-        prediction = model.predict(
-            transformed_input)[0]
+        prediction = self.model.predict(
+            transformed_input
+        )[0]
 
         # Get prediction probability
 
-        if hasattr(
-            model,
-            "predict_proba"):
+        if hasattr(self.model, "predict_proba"):
 
-            probability = model.predict_proba(
+            probability = self.model.predict_proba(
                 transformed_input
             )[0][1]
 

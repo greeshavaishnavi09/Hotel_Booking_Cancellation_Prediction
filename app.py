@@ -1,20 +1,25 @@
-
-# import libraries 
+# Import libraries
 
 import streamlit as st
 
 from Hotel_Booking_Cancellation_Prediction.pipeline.stage_06_predictionpipeline import PredictionPipelineTrainingPipeline
 
 
-
-# PAGE CONFIGURATION  creating page layout
-
+# PAGE CONFIGURATION
 
 st.set_page_config(
     page_title="Hotel Booking Cancellation Prediction",
     page_icon="🏨",
     layout="wide"
 )
+
+
+# CACHE PREDICTION PIPELINE
+
+@st.cache_resource
+def get_prediction_pipeline():
+
+    return PredictionPipelineTrainingPipeline()
 
 
 # TITLE
@@ -29,7 +34,7 @@ st.write(
 
 # INPUT FORM
 
-with st.form("booking_form"):   
+with st.form("booking_form"):
 
     st.subheader("Booking Information")
 
@@ -259,10 +264,10 @@ with st.form("booking_form"):
 
 # PREDICTION
 
-
 if submitted:
 
     # Feature engineering from data transformation
+
     total_nights = (
         stays_in_weekend_nights
         + stays_in_week_nights
@@ -309,6 +314,7 @@ if submitted:
         "total_of_special_requests": total_of_special_requests,
 
         # Engineered features
+
         "total_nights": total_nights,
         "total_guests": total_guests
     }
@@ -317,11 +323,19 @@ if submitted:
 
     try:
 
-        pipeline = PredictionPipelineTrainingPipeline()
+        with st.spinner("Analyzing hotel booking details..."):
 
-        prediction, probability = pipeline.main(
-            input_data
-        )
+            # Reuse cached prediction pipeline
+
+            pipeline = get_prediction_pipeline()
+
+            # Generate prediction
+
+            prediction, probability = pipeline.main(
+                input_data
+            )
+
+        # Display prediction result
 
         st.subheader("Prediction Result")
 
@@ -337,10 +351,14 @@ if submitted:
                 "✅ Booking is likely to NOT be CANCELLED"
             )
 
-        st.write(
-            f"Cancellation Probability: "
-            f"{probability:.2%}"
-        )
+        # Display cancellation probability
+
+        if probability is not None:
+
+            st.write(
+                f"Cancellation Probability: "
+                f"{probability:.2%}"
+            )
 
     except Exception as e:
 
