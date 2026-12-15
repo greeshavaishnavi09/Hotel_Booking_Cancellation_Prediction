@@ -381,11 +381,12 @@ class ModelTrainer:
             index=False
         )
 
-        # SAVE BEST MODEL
+        # SAVE BEST MODEL WITH COMPRESSION
 
         joblib.dump(
             best_model,
-            self.config.trained_model_path
+            self.config.trained_model_path,
+            compress=3
         )
 
         print("\nModel Trainer Completed")
