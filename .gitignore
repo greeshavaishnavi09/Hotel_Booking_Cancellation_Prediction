@@ -228,8 +228,24 @@ venv.bak/
 .conda/
 class/
 
-# MLOps Pipeline Outputs (Your specific project overrides)
-artifacts/
+# MLOps Pipeline Outputs
+/artifacts/*
+
+# Include the trained model
+!/artifacts/model_trainer/
+/artifacts/model_trainer/*
+!/artifacts/model_trainer/model.pkl
+
+# Include the required preprocessor
+!/artifacts/data_transformation/
+/artifacts/data_transformation/*
+!/artifacts/data_transformation/preprocessor_unscaled.pkl
+
+# Logs and dataset
 logs/
 *.log
 hotel-booking-demand.zip
+
+# Credentials
+kaggle.json
+.env.*
