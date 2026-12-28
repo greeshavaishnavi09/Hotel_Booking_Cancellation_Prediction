@@ -26,15 +26,21 @@ jobs:
 
     steps:
 
+      # Step 1: Checkout repository
+
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           persist-credentials: false
 
+      # Step 2: Set up Python
+
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+
+      # Step 3: Install dependencies
 
       - name: Install dependencies
         run: |
@@ -42,10 +48,66 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install "pytest>=8,<9"
 
+      # Step 4: Run automated tests
+
       - name: Run automated tests
         run: |
           python -m pytest tests/ -v
 
+      # Step 5: Build Docker image
+
       - name: Build Docker image
         run: |
           docker build -f dockerfile -t hotel-booking-cancellation:ci .
+
+      # Step 6: Start Docker container
+
+      - name: Start Docker container
+        run: |
+          docker run -d \
+            --name hotel-booking-ci \
+            -p 127.0.0.1:8501:8501 \
+            hotel-booking-cancellation:ci
+
+      # Step 7: Check Streamlit health
+
+      - name: Check Streamlit health
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 2 http://localhost:8501/_stcore/health; then
+              echo "Streamlit health check passed"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Streamlit health check failed"
+          exit 1
+
+      # Step 8: Test prediction inside Docker
+
+      - name: Test prediction inside Docker container
+        run: |
+          docker exec -i hotel-booking-ci python - <<'PY'
+          import runpy
+
+          tests = runpy.run_path("tests/test_prediction.py")
+
+          tests["test_model_artifacts"]()
+          tests["test_prediction_pipeline"]()
+
+          print("Docker prediction smoke test passed")
+          PY
+
+      # Step 9: Show Docker container logs
+
+      - name: Show container logs
+        if: always()
+        run: |
+          docker logs hotel-booking-ci || true
+
+      # Step 10: Clean up Docker container
+
+      - name: Clean up Docker container
+        if: always()
+        run: |
+          docker rm -f hotel-booking-ci || true  
