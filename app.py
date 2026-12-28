@@ -1,6 +1,17 @@
 # Import libraries
 
+import sys
+from pathlib import Path
+
 import streamlit as st
+
+
+# ADD SRC DIRECTORY TO PYTHON IMPORT PATH
+
+ROOT_DIR = Path(__file__).resolve().parent
+
+sys.path.insert(0, str(ROOT_DIR / "src"))
+
 
 from Hotel_Booking_Cancellation_Prediction.pipeline.stage_06_predictionpipeline import PredictionPipelineTrainingPipeline
 
